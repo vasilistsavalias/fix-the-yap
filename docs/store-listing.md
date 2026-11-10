@@ -44,3 +44,5 @@ The editable SVG sources and PNG exports are under `assets/store/`:
 3. `03-privacy` — privacy and BYOK posture.
 4. `04-undo` — safe replacement and undo.
 5. `social-preview` — repository/social preview.
+6. `promo-small-440x280` — small promotional tile.
+7. `promo-marquee-1400x560` — marquee promotional tile.
