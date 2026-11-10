@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Fix the Yap!",
+  "version": "0.1.0",
+  "description": "Fix grammar, polish wording, or shorten selected text without leaving the page.",
+  "permissions": ["activeTab", "clipboardWrite", "contextMenus", "scripting", "storage"],
+  "optional_host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "background": { "service_worker": "background/service-worker.js", "type": "module" },
+  "action": { "default_popup": "popup/index.html", "default_title": "Fix the Yap!" },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

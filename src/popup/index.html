@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fix the Yap!</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img src="../icons/icon48.png" alt=""><div><h1>Fix the Yap!</h1><span>v0.1.0</span></div></div>
+      <div class="header-actions"><button id="whats-new" class="icon-button" title="What's new" aria-label="What's new">✨</button><button id="tour" class="icon-button" title="How it works" aria-label="How it works">ℹ</button></div>
+    </header>
+
+    <section class="card setup" aria-labelledby="setup-title">
+      <div class="section-heading"><div><h2 id="setup-title">Connect Gemini</h2><p>Your key stays in Chrome's local storage.</p></div><span id="key-state" class="status neutral">Not tested</span></div>
+      <label for="api-key">Gemini API key</label>
+      <div class="key-row"><input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key"><button id="toggle-key" type="button" aria-label="Show API key">Show</button></div>
+      <button id="test-key" class="primary" type="button">Test Gemini</button>
+      <details class="guide"><summary>How to get a Gemini API key</summary><ol><li>Open Google AI Studio.</li><li>Create an API key.</li><li>Paste it here and press Test Gemini.</li></ol><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Open Google AI Studio ↗</a></details>
+    </section>
+
+    <section aria-labelledby="mode-title">
+      <h2 id="mode-title">Writing mode</h2>
+      <div id="modes" class="modes">
+        <label class="mode"><input type="radio" name="mode" value="fix"><span class="emoji">✓</span><span><b>Fix grammar</b><small>Correct mistakes without changing your voice.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="polish"><span class="emoji">✨</span><span><b>Polish</b><small>Smoother, clearer wording.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="concise"><span class="emoji">✂</span><span><b>Make concise</b><small>Keep the point. Lose the extra words.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="custom"><span class="emoji">✎</span><span><b>Custom</b><small>Use your own editing instruction.</small></span></label>
+      </div>
+      <label id="custom-wrap" class="custom-wrap" for="custom-prompt">Custom instruction<textarea id="custom-prompt" maxlength="1000" placeholder="For example: Make this friendlier, but keep it casual."></textarea></label>
+    </section>
+
+    <details class="advanced">
+      <summary>Advanced settings</summary>
+      <label class="switch-row"><span><b>Replace selected text</b><small>Turn off to copy the result only.</small></span><input id="auto-replace" type="checkbox" role="switch"></label>
+      <label class="switch-row"><span><b>Also copy to clipboard</b><small>Keep a copy after replacement.</small></span><input id="auto-copy" type="checkbox" role="switch"></label>
+      <button id="clear-data" class="danger-link" type="button">Clear saved key and settings</button>
+    </details>
+    <p id="save-state" class="save-state" role="status" aria-live="polite">Changes save automatically.</p>
+  </main>
+
+  <dialog id="confirm-dialog"><form method="dialog"><h2>Clear everything?</h2><p>This removes your API key and resets all settings on this browser.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button id="confirm-clear" value="default" class="danger">Clear data</button></div></form></dialog>
+  <dialog id="info-dialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><div id="info-content"></div></form></dialog>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
