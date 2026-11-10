@@ -7,10 +7,11 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "assets": "node tools/store-assets.mjs",
+    "browser:harness": "node tools/build-browser-harness.mjs",
     "package": "node tools/package.mjs",
     "lint": "eslint .",
     "test": "node --test",
-    "check": "npm run lint && npm test && npm run assets && npm run package"
+    "check": "npm run lint && npm test && npm run assets && npm run browser:harness && npm run package"
   },
   "devDependencies": {
     "eslint": "^10.14.0",
