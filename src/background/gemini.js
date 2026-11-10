@@ -20,6 +20,7 @@ export async function generateRevision({ apiKey, text, settings, fetchImpl = fet
     return extractGeminiText(payload);
   } catch (error) {
     if (error?.name === "AbortError") throw new Error("Gemini took too long to respond. Try again.");
+    if (error instanceof TypeError) throw new Error("Could not reach Gemini. Check your connection and try again.");
     throw error;
   } finally {
     clearTimeout(timeout);

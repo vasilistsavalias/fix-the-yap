@@ -108,7 +108,7 @@
       root.innerHTML = `<style>
         .toast{box-sizing:border-box;display:flex;align-items:center;gap:12px;max-width:360px;padding:13px 14px;border:1px solid #334a70;border-radius:14px;background:#0f1c31;color:#f8fbff;font:600 14px/1.4 Inter,system-ui,sans-serif;box-shadow:0 16px 44px #02061766;animation:in .18s ease-out}
         .toast[data-tone=success]{border-color:#1fc58b}.toast[data-tone=error]{border-color:#f87171}.dot{width:9px;height:9px;border-radius:50%;background:#60a5fa;flex:none}.toast[data-tone=success] .dot{background:#34d399}.toast[data-tone=error] .dot{background:#f87171}
-        span{flex:1}button{border:0;border-radius:9px;padding:6px 9px;background:#223653;color:#fff;font:700 12px system-ui;cursor:pointer}button:hover{background:#2e4a73}.close{background:transparent;color:#a9b8d0;font-size:16px;padding:2px 4px}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+        span{flex:1}button{border:0;border-radius:9px;padding:6px 9px;background:#223653;color:#fff;font:700 12px system-ui;cursor:pointer}button:hover{background:#2e4a73}.close{background:transparent;color:#a9b8d0;font-size:16px;padding:2px 4px}@keyframes in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.toast{animation:none}}
       </style><div class="toast" role="status" aria-live="polite"><i class="dot"></i><span></span><button class="undo" type="button">Undo</button><button class="close" type="button" aria-label="Dismiss">×</button></div>`;
       root.querySelector(".close").addEventListener("click", () => host.remove());
       root.querySelector(".undo").addEventListener("click", () => {
