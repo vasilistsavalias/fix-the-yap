@@ -12,5 +12,6 @@ LOCAL_APPDATA_FONTCONFIG_CACHE/
 *.zip
 *.pem
 *.key
+key.txt
 .DS_Store
 Thumbs.db

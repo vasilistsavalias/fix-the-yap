@@ -2,47 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Fix the Yap!</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand"><img src="../icons/icon48.png" alt=""><div><h1>Fix the Yap!</h1><span>v0.1.0</span></div></div>
-      <div class="header-actions"><button id="whats-new" class="icon-button" title="What's new" aria-label="What's new">✨</button><button id="tour" class="icon-button" title="How it works" aria-label="How it works">ℹ</button></div>
+  <main class="popup-container">
+    <header class="popup-header">
+      <div class="header-brand"><img class="header-icon" src="../icons/icon32.png" alt=""><div class="header-titles"><h1>Fix the Yap!</h1><span id="version-tag" class="version-tag">v—</span></div></div>
+      <div class="header-right"><button id="whats-new" class="icon-button" type="button" title="What's new" aria-label="View what's new">✨</button><button id="tour" class="icon-button" type="button" title="How it works" aria-label="Open help tour">ℹ️</button></div>
     </header>
 
-    <section class="card setup" aria-labelledby="setup-title">
-      <div class="section-heading"><div><h2 id="setup-title">Connect Gemini</h2><p>Your key stays in Chrome's local storage.</p></div><span id="key-state" class="status neutral" role="status" aria-live="polite">Not tested</span></div>
-      <label for="api-key">Gemini API key</label>
-      <div class="key-row"><input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key"><button id="toggle-key" type="button" aria-label="Show API key">Show</button></div>
-      <button id="test-key" class="primary" type="button">Test Gemini</button>
-      <details class="guide"><summary>How to get a Gemini API key</summary><ol><li>Open Google AI Studio.</li><li>Create an API key.</li><li>Paste it here and press Test Gemini.</li></ol><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Open Google AI Studio ↗</a></details>
+    <section class="section provider-section" aria-labelledby="provider-title">
+      <div class="section-header"><label id="provider-title" for="primary-provider">Writing provider</label><span id="provider-tier" class="tier-badge">Free tier available</span></div>
+      <select id="primary-provider" aria-label="Primary writing provider"></select>
+      <div class="provider-key">
+        <div class="provider-key-header"><label id="key-label" for="provider-key">Gemini API key</label><span id="provider-capability">All writing modes</span></div>
+        <div class="input-with-button"><input id="provider-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key…"><button id="toggle-key" class="icon-button key-toggle" type="button" aria-label="Show API key">👁️</button></div>
+        <p id="api-status" class="status-pill" role="status" aria-live="polite" hidden></p>
+        <button id="test-provider" class="connection-button" type="button">Test Gemini</button>
+      </div>
+      <button id="guide-toggle" class="disclosure-button" type="button" aria-expanded="false" aria-controls="guide-content">How to get a Gemini API key <span aria-hidden="true">⌄</span></button>
+      <div id="guide-content" class="collapsible collapsed" aria-hidden="true" inert><div class="guide-content"><ol><li>Create a dedicated key.</li><li>Add a spend limit or provider restriction where available.</li><li>Paste it here and test the connection.</li></ol><a id="guide-link" target="_blank" rel="noopener noreferrer">Open provider console ↗</a><p>Your key is stored in Chrome on this device. Browser-held keys are less secure than keys behind a backend.</p></div></div>
     </section>
 
-    <section aria-labelledby="mode-title">
+    <section class="mode-section" aria-labelledby="mode-title">
       <h2 id="mode-title">Writing mode</h2>
-      <div id="modes" class="modes">
-        <label class="mode"><input type="radio" name="mode" value="fix"><span class="emoji">✓</span><span><b>Fix grammar</b><small>Correct mistakes without changing your voice.</small></span></label>
-        <label class="mode"><input type="radio" name="mode" value="polish"><span class="emoji">✨</span><span><b>Polish</b><small>Smoother, clearer wording.</small></span></label>
-        <label class="mode"><input type="radio" name="mode" value="concise"><span class="emoji">✂</span><span><b>Make concise</b><small>Keep the point. Lose the extra words.</small></span></label>
-        <label class="mode"><input type="radio" name="mode" value="custom"><span class="emoji">✎</span><span><b>Custom</b><small>Use your own editing instruction.</small></span></label>
+      <div class="mode-cards" role="radiogroup" aria-labelledby="mode-title">
+        <label class="mode-card" data-mode="fix"><input type="radio" name="mode" value="fix"><span class="mode-icon">✓</span><span><b>Fix grammar</b><small>Correct mistakes without changing your voice.</small></span><i></i></label>
+        <label class="mode-card" data-mode="polish"><input type="radio" name="mode" value="polish"><span class="mode-icon">✨</span><span><b>Polish</b><small>Smoother, clearer wording.</small></span><i></i></label>
+        <label class="mode-card" data-mode="concise"><input type="radio" name="mode" value="concise"><span class="mode-icon">✂️</span><span><b>Make concise</b><small>Keep the point. Lose the extra words.</small></span><i></i></label>
+        <label class="mode-card" data-mode="custom"><input type="radio" name="mode" value="custom"><span class="mode-icon">✎</span><span><b>Custom</b><small>Use your own editing instruction.</small></span><i></i></label>
       </div>
       <label id="custom-wrap" class="custom-wrap" for="custom-prompt">Custom instruction<textarea id="custom-prompt" maxlength="1000" placeholder="For example: Make this friendlier, but keep it casual."></textarea></label>
     </section>
 
-    <details class="advanced">
-      <summary>Advanced settings</summary>
-      <label class="switch-row"><span><b>Replace selected text</b><small>Turn off to copy the result only.</small></span><input id="auto-replace" type="checkbox" role="switch"></label>
-      <label class="switch-row"><span><b>Also copy to clipboard</b><small>Keep a copy after replacement.</small></span><input id="auto-copy" type="checkbox" role="switch"></label>
-      <button id="clear-data" class="danger-link" type="button">Clear saved key and settings</button>
-    </details>
+    <section class="section advanced-section">
+      <button id="advanced-toggle" class="advanced-toggle" type="button" aria-expanded="false" aria-controls="advanced-content"><span><b class="chevron">›</b> Advanced settings</span></button>
+      <div id="advanced-content" class="collapsible collapsed" aria-hidden="true" inert>
+        <div class="advanced-content">
+          <label class="switch-row"><span><b>Replace selected text</b><small>Turn off to copy the result only.</small></span><input id="auto-replace" type="checkbox" role="switch"><i></i></label>
+          <label class="switch-row"><span><b>Also copy to clipboard</b><small>Keep a copy after replacement.</small></span><input id="auto-copy" type="checkbox" role="switch"><i></i></label>
+          <label class="switch-row"><span><b>Provider fallback</b><small>Try only the providers you add below.</small></span><input id="fallback-enabled" type="checkbox" role="switch"><i></i></label>
+          <div id="routing-panel" class="routing-panel">
+            <div class="field-header"><b>Recommended models</b><span>Choose per provider</span></div>
+            <div id="model-provider-tabs" class="model-tabs" role="tablist" aria-label="Provider model recommendations"></div>
+            <div id="model-options" class="model-options" role="tabpanel" aria-live="polite"></div>
+            <small class="field-hint">Checked models are tried from top to bottom. Keep at least one selected.</small>
+            <div class="field-header"><b>Provider order</b><span>After the primary</span></div>
+            <div id="fallback-list" class="fallback-list"></div>
+            <div class="add-provider"><select id="fallback-provider" aria-label="Fallback provider"></select><button id="add-fallback" type="button">＋ Add</button></div>
+          </div>
+          <button id="clear-data" class="clear-data" type="button">Clear saved keys and settings</button>
+        </div>
+      </div>
+    </section>
     <p id="save-state" class="save-state" role="status" aria-live="polite">Changes save automatically.</p>
   </main>
 
-  <dialog id="confirm-dialog"><form method="dialog"><h2>Clear everything?</h2><p>This removes your API key and resets all settings on this browser.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button id="confirm-clear" value="default" class="danger">Clear data</button></div></form></dialog>
-  <dialog id="info-dialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><div id="info-content"></div></form></dialog>
+  <dialog id="confirm-dialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><h2>Clear everything?</h2><p>This permanently removes every saved provider API key and resets all Fix the Yap settings on this browser.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button id="confirm-clear" class="danger" value="default">Clear keys and settings</button></div></form></dialog>
+
+  <dialog id="tour-dialog" class="tour-dialog" aria-labelledby="tour-title">
+    <form method="dialog"><button id="tour-close" class="dialog-close" value="cancel" aria-label="Close tour">×</button>
+      <div class="tour-slides">
+        <section class="tour-slide active" data-slide="0"><span class="tour-step-pill">Step 1 of 4</span><div class="tour-illustration">✍️ ✨</div><h2 id="tour-title">Clean up text anywhere</h2><p>Select only the words you want to improve. Fix the Yap never reads the rest of the page.</p></section>
+        <section class="tour-slide" data-slide="1" hidden><span class="tour-step-pill">Step 2 of 4</span><div class="tour-illustration">🖱️ → ✓</div><h2>One right-click</h2><p>Right-click the selection and choose <b>Fix the Yap!</b> Pick Fix grammar, Polish, Make concise, or your own instruction.</p></section>
+        <section class="tour-slide" data-slide="2" hidden><span class="tour-step-pill">Step 3 of 4</span><div class="tour-illustration">↩️ 📋</div><h2>Safe replacement</h2><p>The exact selection is replaced once. Undo restores the original, and unsafe edits fall back to your clipboard.</p></section>
+        <section class="tour-slide" data-slide="3" hidden><span class="tour-step-pill">Step 4 of 4</span><div class="tour-illustration">🔐 🛡️</div><h2>Your provider, your key</h2><p>Keys stay in Chrome on this device. Selected text goes directly to providers you configure. There is no Fix the Yap backend, analytics, or text history.</p></section>
+      </div>
+      <div class="tour-footer"><div id="tour-dots" class="tour-dots" aria-label="Tour progress"></div><div class="tour-actions"><button id="tour-prev" type="button" class="secondary" hidden>Back</button><button id="tour-next" type="button" class="primary">Next →</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="release-dialog" aria-labelledby="release-title"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close what's new">×</button><h2 id="release-title">What's new</h2><div class="release"><b>v0.2.0 · Provider parity</b><p>Choose a writing provider and configure recommended model and provider fallbacks.</p></div><div class="release"><b>Verified replacement</b><p>Fix the Yap checks that the page kept the edit. If it did not, the result is copied instead of reporting a false success.</p></div></form></dialog>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

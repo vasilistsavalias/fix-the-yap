@@ -4,9 +4,15 @@
 
   const state = { capture: null, undo: null, toastTimer: null };
 
-  function dispatchEdit(target) {
-    target.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertReplacementText" }));
+  function dispatchEdit(target, data = null) {
+    target.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertReplacementText", data }));
     target.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  async function settleEditor() {
+    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (typeof requestAnimationFrame === "function") await new Promise((resolve) => requestAnimationFrame(() => resolve()));
   }
 
   function captureSelection(fallbackText = "") {
@@ -27,7 +33,14 @@
         ? range.commonAncestorContainer
         : range.commonAncestorContainer.parentElement;
       const editable = root?.closest?.("[contenteditable]:not([contenteditable='false'])");
-      state.capture = { kind: editable ? "editable" : "copy", target: editable || null, range, text };
+      let start = 0;
+      if (editable) {
+        const prefix = document.createRange();
+        prefix.selectNodeContents(editable);
+        prefix.setEnd(range.startContainer, range.startOffset);
+        start = prefix.toString().length;
+      }
+      state.capture = { kind: editable ? "editable" : "copy", target: editable || null, range, start, end: start + text.length, text, originalText: editable?.textContent || "" };
       return { text, replaceable: Boolean(editable && text) };
     }
 
@@ -41,51 +54,112 @@
     setter?.call(target, value);
   }
 
-  function replaceCapture(revised) {
+  function textRange(root, start, end) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let offset = 0;
+    let startSet = false;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const next = offset + node.data.length;
+      if (!startSet && start <= next) {
+        range.setStart(node, Math.max(0, start - offset));
+        startSet = true;
+      }
+      if (startSet && end <= next) {
+        range.setEnd(node, Math.max(0, end - offset));
+        return range;
+      }
+      offset = next;
+    }
+    return null;
+  }
+
+  function tryBrowserInsert(revised) {
+    if (typeof document.execCommand !== "function") return false;
+    try {
+      document.execCommand("insertText", false, revised);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function replaceControl(capture, revised) {
+    const { target, start, end, text } = capture;
+    if (!target.isConnected || target.value.slice(start, end) !== text) return false;
+    const before = target.value;
+    const next = before.slice(0, start) + revised + before.slice(end);
+    target.focus();
+    target.setSelectionRange(start, end);
+    setNativeValue(target, next);
+    target.setSelectionRange(start + revised.length, start + revised.length);
+    dispatchEdit(target, revised);
+    await settleEditor();
+    if (!target.isConnected || target.value !== next) return false;
+    target.focus();
+    target.setSelectionRange(start + revised.length, start + revised.length);
+    state.undo = async () => {
+      if (!target.isConnected || target.value !== next) return false;
+      target.focus();
+      target.setSelectionRange(start, start + revised.length);
+      setNativeValue(target, before);
+      target.setSelectionRange(start, end);
+      dispatchEdit(target, text);
+      await settleEditor();
+      return target.isConnected && target.value === before;
+    };
+    return true;
+  }
+
+  async function replaceEditable(capture, revised) {
+    const { range, target, start, end, text, originalText } = capture;
+    if (!target?.isConnected || !range.startContainer.isConnected || target.textContent.slice(start, end) !== text) return false;
+    const expectedText = originalText.slice(0, start) + revised + originalText.slice(end);
+    const original = range.cloneContents();
+    target.focus();
+    const selection = window.getSelection();
+    selection.removeAllRanges(); selection.addRange(range.cloneRange());
+    const browserAttempted = tryBrowserInsert(revised);
+    let insertedNode = null;
+    if (browserAttempted) {
+      await settleEditor();
+      if (!target.isConnected || target.textContent !== expectedText) return false;
+    } else {
+      const activeRange = selection.rangeCount ? selection.getRangeAt(0) : range;
+      insertedNode = document.createTextNode(revised);
+      activeRange.deleteContents();
+      activeRange.insertNode(insertedNode);
+      const caret = document.createRange();
+      caret.setStartAfter(insertedNode); caret.collapse(true);
+      selection.removeAllRanges(); selection.addRange(caret);
+      dispatchEdit(target, revised);
+      await settleEditor();
+      if (!target.isConnected || target.textContent !== expectedText) return false;
+    }
+    state.undo = async () => {
+      if (!target.isConnected || target.textContent !== expectedText) return false;
+      if (browserAttempted) {
+        target.focus();
+        try { document.execCommand?.("undo"); } catch { /* Fall through to verification. */ }
+      } else {
+        const insertedRange = insertedNode?.isConnected ? document.createRange() : textRange(target, start, start + revised.length);
+        if (!insertedRange) return false;
+        if (insertedNode?.isConnected) insertedRange.selectNode(insertedNode);
+        insertedRange.deleteContents();
+        insertedRange.insertNode(original.cloneNode(true));
+        dispatchEdit(target, text);
+      }
+      await settleEditor();
+      return target.isConnected && target.textContent === originalText;
+    };
+    return true;
+  }
+
+  async function replaceCapture(revised) {
     const capture = state.capture;
     if (!capture || !capture.text) return false;
-    if (capture.kind === "control") {
-      const { target, start, end, text } = capture;
-      if (!target.isConnected || target.value.slice(start, end) !== text) return false;
-      const before = target.value;
-      const next = before.slice(0, start) + revised + before.slice(end);
-      setNativeValue(target, next);
-      target.focus();
-      target.setSelectionRange(start + revised.length, start + revised.length);
-      dispatchEdit(target);
-      state.undo = () => {
-        if (!target.isConnected || target.value !== next) return false;
-        setNativeValue(target, before);
-        target.focus();
-        target.setSelectionRange(start, end);
-        dispatchEdit(target);
-        return true;
-      };
-      return true;
-    }
-    if (capture.kind === "editable") {
-      const { range, target } = capture;
-      if (!target?.isConnected || !range.startContainer.isConnected) return false;
-      const original = range.cloneContents();
-      const node = document.createTextNode(revised);
-      range.deleteContents();
-      range.insertNode(node);
-      const caret = document.createRange();
-      caret.setStartAfter(node); caret.collapse(true);
-      const selection = window.getSelection();
-      selection.removeAllRanges(); selection.addRange(caret);
-      dispatchEdit(target);
-      state.undo = () => {
-        if (!node.isConnected) return false;
-        const undoRange = document.createRange();
-        undoRange.selectNode(node);
-        undoRange.deleteContents();
-        undoRange.insertNode(original.cloneNode(true));
-        dispatchEdit(target);
-        return true;
-      };
-      return true;
-    }
+    if (capture.kind === "control") return replaceControl(capture, revised);
+    if (capture.kind === "editable") return replaceEditable(capture, revised);
     return false;
   }
 
@@ -111,8 +185,8 @@
         span{flex:1}button{border:0;border-radius:9px;padding:6px 9px;background:#223653;color:#fff;font:700 12px system-ui;cursor:pointer}button:hover{background:#2e4a73}.close{background:transparent;color:#a9b8d0;font-size:16px;padding:2px 4px}@keyframes in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.toast{animation:none}}
       </style><div class="toast" role="status" aria-live="polite"><i class="dot"></i><span></span><button class="undo" type="button">Undo</button><button class="close" type="button" aria-label="Dismiss">×</button></div>`;
       root.querySelector(".close").addEventListener("click", () => host.remove());
-      root.querySelector(".undo").addEventListener("click", () => {
-        const undone = state.undo?.();
+      root.querySelector(".undo").addEventListener("click", async () => {
+        const undone = await state.undo?.();
         toast(undone ? "Original text restored." : "This edit can no longer be undone.", undone ? "success" : "error");
       });
     }
@@ -137,14 +211,15 @@
     }
     if (message?.type === "FTY_APPLY") {
       void (async () => {
-        const replaced = message.settings?.autoReplace !== false && replaceCapture(message.revised);
+        const replaced = message.settings?.autoReplace !== false && await replaceCapture(message.revised);
         const shouldCopy = message.settings?.autoCopy === true || !replaced;
         const copied = shouldCopy ? await copyText(message.revised) : false;
+        const source = message.providerUsed ? ` with ${message.providerUsed}${message.modelUsed ? ` / ${message.modelUsed}` : ""}` : "";
         const result = replaced
-          ? (copied ? "Text replaced and copied." : "Text replaced.")
+          ? (copied ? `Text replaced and copied${source}.` : `Text replaced${source}.`)
           : (copied ? "Could not replace safely, so the result was copied." : "Could not replace or copy the result.");
         toast(result, replaced || copied ? "success" : "error", replaced);
-        sendResponse({ ok: replaced || copied, replaced, copied });
+        sendResponse({ ok: replaced || copied, replaced, copied, message: result });
       })();
       return true;
     }

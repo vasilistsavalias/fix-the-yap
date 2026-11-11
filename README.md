@@ -2,54 +2,57 @@
 
 > You write it. We clean it up.
 
-Fix the Yap! is a small Chrome extension for fixing grammar, polishing wording, or shortening selected text without leaving the page. Select the text, right-click, and choose **Fix the Yap!**. The result replaces that exact selection once, with an Undo action nearby.
+Fix the Yap! is a small Chrome extension for improving selected text without leaving the page. Select the words, right-click, and choose **Fix the Yap!**. It can correct grammar, polish the wording, make it shorter, or follow a custom instruction.
 
-It is the writing-focused sibling of [Skip the Yap!](https://github.com/vasilistsavalias/skip-the-yap): the same product family and privacy posture, without carrying over any audio or Meta-specific code.
+It is the writing-focused sibling of [Skip the Yap!](https://github.com/vasilistsavalias/skip-the-yap), with the same compact product language and privacy boundary.
 
-![Fix the Yap processing pipeline](assets/brand/pipeline.svg)
+![Fix the Yap processing pipeline](assets/diagrams/text-editing-pipeline.svg)
 
 ## What it does
 
-- Fix grammar, spelling, punctuation, and obvious typos.
-- Polish clarity and flow without flattening your voice.
-- Make selected text more concise.
-- Follow a custom editing instruction.
-- Replace text in standard inputs, textareas, and contenteditable surfaces.
-- Fall back to the clipboard when safe replacement is not possible.
-- Let you undo a replacement from the on-page toast.
+- Works with normal inputs, textareas, and contenteditable areas.
+- Replaces only the captured selection and leaves the surrounding draft alone.
+- Falls back to the clipboard when safe replacement is not possible.
+- Keeps an Undo action nearby after a replacement.
+- Supports Gemini, OpenAI, Groq, OpenRouter, and xAI with your own key.
+- Lets you order model and provider fallbacks explicitly.
 
 ## Privacy, plainly
 
-There is no Fix the Yap backend, account, analytics, advertising, or remote history. Your Gemini API key and preferences stay in Chrome's local extension storage. Only text you explicitly select is sent over HTTPS directly to Gemini when you invoke the context-menu action. Gemini's own terms and data practices still apply.
+There is no Fix the Yap backend, account, analytics, advertising, or text history. Keys and preferences stay in Chrome's local extension storage. Only text you explicitly select is sent directly to providers you configure.
 
-## Install locally
+Browser-held API keys are less secure than keys behind a trusted backend. Use a dedicated restricted or spend-limited key where your provider supports it, and revoke it if you suspect exposure. Provider terms and data practices still apply.
 
-1. Run `npm install` and `npm run build`.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Choose **Load unpacked** and select `dist/fix-the-yap`.
-4. Open the popup, add your Gemini API key, and press **Test Gemini**.
-5. Select text on a normal web page, right-click, and choose **Fix the Yap!**.
+## Try it locally
 
-Chrome blocks extensions on internal pages such as `chrome://settings`. Use a regular HTTPS page for testing.
+```powershell
+npm install
+npm run build
+```
+
+Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `dist/fix-the-yap`. Open the popup, connect one provider, then select text on a normal HTTPS page and use the context menu.
+
+Chrome blocks extensions on internal pages such as `chrome://settings`.
 
 ## Development
 
-Requires Node.js 20 or newer.
+Node.js 20 or newer is required.
 
-```bash
-npm install
+```powershell
+npm ci
 npm run check
 ```
 
-`npm run package` produces the loadable directory and a deterministic versioned ZIP under `dist/`.
+`npm run package` builds the unpacked extension and a deterministic versioned ZIP under `dist/`.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Development and testing](docs/development.md)
-- [Release process](docs/release.md)
-- [Privacy policy](PRIVACY.md)
-- [Security policy](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
+- [Getting started](docs/tutorials/getting-started.md)
+- [Architecture](docs/explanation/architecture.md)
+- [Providers](docs/reference/providers.md)
+- [Privacy and permissions](docs/reference/privacy-and-permissions.md)
+- [Development and testing](docs/how-to/development.md)
+- [Release process](docs/operations/releasing.md)
+- [Store listing and assets](store-assets/listing.md)
 
 Licensed under GPL-3.0.

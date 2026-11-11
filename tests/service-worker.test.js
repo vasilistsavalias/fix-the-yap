@@ -19,7 +19,7 @@ test("context-menu journey injects once, captures, generates, and applies", asyn
     scripting: { executeScript: async (options) => { injected.push(options); } },
     tabs: { sendMessage: async (_tabId, message) => { sent.push(message); return message.type === "FTY_CAPTURE" ? { text: "This are bad.", replaceable: true } : { ok: true }; } },
     permissions: { contains: async () => true },
-    storage: { local: { get: async () => ({ apiKey: "test-key", settings: { mode: "fix" } }) } }
+    storage: { local: { setAccessLevel: async () => {}, get: async () => ({ providerKeys: { gemini: "test-key" }, settings: { mode: "fix", providerModels: { gemini: ["gemini-test"] } } }) } }
   };
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: "This is good." }] } }] }) });
 
@@ -33,4 +33,6 @@ test("context-menu journey injects once, captures, generates, and applies", asyn
   assert.equal(injected.length, 1);
   assert.deepEqual(sent.map((message) => message.type), ["FTY_CAPTURE", "FTY_STATUS", "FTY_APPLY"]);
   assert.equal(sent.at(-1).revised, "This is good.");
+  assert.equal(sent.at(-1).providerUsed, "gemini");
+  assert.equal(sent.at(-1).type, "FTY_APPLY");
 });
