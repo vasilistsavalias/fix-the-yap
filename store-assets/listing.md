@@ -28,7 +28,13 @@ Privacy:
 
 Browser-held API keys are less secure than keys protected by a backend. Use a dedicated restricted or spend-limited key where available. Provider processing follows the terms and privacy policy for your own API use.
 
-Fix the Yap! is an independent open-source project and is not affiliated with any supported provider.
+Fix the Yap! is an independent project and is not affiliated with any supported provider.
+
+## Dashboard URLs
+
+- Homepage: `https://vasilistsavalias.github.io/yap-tools-site/`
+- Privacy policy: `https://vasilistsavalias.github.io/yap-tools-site/privacy/fix-the-yap.html`
+- Support: `https://github.com/vasilistsavalias/yap-tools-site/issues`
 
 ## Assets
 

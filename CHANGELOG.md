@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-11-11
 
 - Try Gemini Flash-Lite models before larger Flash models for faster normal-case edits.
 - Hide provider and model attribution by default, with an opt-in Advanced setting.
+- Publish the first Chrome Web Store release with verified replacement, provider fallback, Undo, privacy disclosures, and reproducible release packaging.
 
 ## 0.2.0 - 2026-11-11
 
