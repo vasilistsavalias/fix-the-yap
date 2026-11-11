@@ -7,7 +7,7 @@ const css = await readFile("src/popup/popup.css", "utf8");
 const js = await readFile("src/popup/popup.js", "utf8");
 
 test("popup exposes the Skip-family provider, mode, advanced, tour, release, and confirmation contracts", () => {
-  for (const contract of ["primary-provider", "provider-key", "test-provider", "mode-cards", "advanced-toggle", "model-provider-tabs", "model-options", "fallback-list", "tour-dialog", "release-dialog", "confirm-dialog"]) assert.match(html, new RegExp(contract));
+  for (const contract of ["primary-provider", "provider-key", "test-provider", "mode-cards", "advanced-toggle", "show-provider-details", "model-provider-tabs", "model-options", "fallback-list", "tour-dialog", "release-dialog", "confirm-dialog"]) assert.match(html, new RegExp(contract));
   assert.match(html, /role="radiogroup"/); assert.match(html, /role="status"/); assert.match(html, /aria-expanded="false"/);
   assert.equal((html.match(/<section class="tour-slide(?: active)?"/g) || []).length, 4);
   assert.doesNotMatch(html, /id="model-order"/);

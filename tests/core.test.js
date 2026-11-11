@@ -4,14 +4,21 @@ import { DEFAULT_SETTINGS, PROVIDERS, buildPrompt, cleanModelText, migrateStorag
 
 test("Gemini exposes six stable recommendations and enables four by default", () => {
   assert.deepEqual(PROVIDERS.gemini.models, [
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
     "gemini-3.7-flash",
     "gemini-3.6-flash",
-    "gemini-3.5-flash",
-    "gemini-3.1-flash-lite"
+    "gemini-3.5-flash"
+  ]);
+  assert.deepEqual(PROVIDERS.gemini.defaultModels, [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash"
   ]);
   assert.deepEqual(DEFAULT_SETTINGS.providerModels.gemini, PROVIDERS.gemini.defaultModels);
+  assert.equal(DEFAULT_SETTINGS.showProviderDetails, false);
 });
 
 test("normalizes legacy and multi-provider settings", () => {
@@ -32,11 +39,23 @@ test("migrates a saved Gemini key without losing it", () => {
 test("migrates the old Gemini defaults without overwriting a custom order", () => {
   const migratedDefaults = migrateStorage({ settings: { providerModels: { gemini: ["gemini-3.8-flash", "gemini-2.5-flash"] } } });
   assert.deepEqual(migratedDefaults.settings.providerModels.gemini, PROVIDERS.gemini.defaultModels);
-  assert.equal(migratedDefaults.settings.settingsVersion, 2);
+  assert.equal(migratedDefaults.settings.settingsVersion, 3);
   assert.equal(migratedDefaults.needsSave, true);
 
   const custom = migrateStorage({ settings: { providerModels: { gemini: ["gemini-2.5-flash", "gemini-3.8-flash"] } } });
   assert.deepEqual(custom.settings.providerModels.gemini, ["gemini-2.5-flash", "gemini-3.8-flash"]);
+});
+
+test("migrates the previous slow-first defaults and keeps provider details opt-in", () => {
+  const previousDefaults = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.6-flash"];
+  const migrated = migrateStorage({ settings: { settingsVersion: 2, showProviderDetails: true, providerModels: { gemini: previousDefaults } } });
+  assert.deepEqual(migrated.settings.providerModels.gemini, PROVIDERS.gemini.defaultModels);
+  assert.equal(migrated.settings.showProviderDetails, true);
+  assert.equal(migrated.settings.settingsVersion, 3);
+
+  const custom = migrateStorage({ settings: { settingsVersion: 2, providerModels: { gemini: ["gemini-3.8-flash"] } } });
+  assert.deepEqual(custom.settings.providerModels.gemini, ["gemini-3.8-flash"]);
+  assert.equal(custom.settings.showProviderDetails, false);
 });
 
 test("prompt isolates selected text as data", () => {

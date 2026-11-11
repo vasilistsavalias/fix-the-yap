@@ -86,3 +86,22 @@ test("reinjection is idempotent", () => {
   dom.window.eval(source);
   assert.equal(listeners.length, 1);
 });
+
+test("provider and model attribution is hidden by default and available as an opt-in", async () => {
+  const { dom, listeners } = page(`<textarea id="draft">bad words</textarea>`);
+  const input = dom.window.document.querySelector("#draft");
+
+  async function apply(showProviderDetails, revised) {
+    input.focus(); input.setSelectionRange(0, input.value.length);
+    await new Promise((resolve) => listeners[0]({ type: "FTY_CAPTURE", fallbackText: "" }, {}, resolve));
+    const response = await new Promise((resolve) => listeners[0]({
+      type: "FTY_APPLY", revised, providerUsed: "gemini", providerLabel: "Gemini", modelUsed: "gemini-3.5-flash-lite",
+      settings: { autoReplace: true, autoCopy: false, showProviderDetails }
+    }, {}, resolve));
+    return response.message;
+  }
+
+  assert.equal(await apply(false, "fixed words"), "Text replaced.");
+  assert.equal(await apply(true, "better words"), "Text replaced with Gemini / gemini-3.5-flash-lite.");
+  dom.window.close();
+});

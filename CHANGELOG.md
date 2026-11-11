@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Try Gemini Flash-Lite models before larger Flash models for faster normal-case edits.
+- Hide provider and model attribution by default, with an opt-in Advanced setting.
+
 ## 0.2.0 - 2026-11-11
 
 - Add Gemini, OpenAI, Groq, OpenRouter, and xAI provider adapters.

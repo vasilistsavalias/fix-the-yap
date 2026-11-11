@@ -20,6 +20,7 @@ function currentSettings() {
     customPrompt: customPrompt.value,
     autoReplace: $("#auto-replace").checked,
     autoCopy: $("#auto-copy").checked,
+    showProviderDetails: $("#show-provider-details").checked,
     primaryProvider: providerSelect.value,
     fallbackEnabled: $("#fallback-enabled").checked
   });
@@ -138,7 +139,7 @@ async function load() {
   Object.entries(PROVIDERS).forEach(([id, meta]) => providerSelect.add(new Option(meta.label, id)));
   providerSelect.value = settings.primaryProvider;
   $(`input[name=mode][value="${settings.mode}"]`).checked = true; customPrompt.value = settings.customPrompt;
-  $("#auto-replace").checked = settings.autoReplace; $("#auto-copy").checked = settings.autoCopy; $("#fallback-enabled").checked = settings.fallbackEnabled;
+  $("#auto-replace").checked = settings.autoReplace; $("#auto-copy").checked = settings.autoCopy; $("#show-provider-details").checked = settings.showProviderDetails; $("#fallback-enabled").checked = settings.fallbackEnabled;
   updateModes(); buildTourDots(); renderProvider();
   if (migrated.needsSave) {
     await chrome.storage.local.set({ providerKeys, settings });
@@ -172,7 +173,7 @@ $("#test-provider").addEventListener("click", async () => {
   finally { button.disabled = false; button.textContent = `Test ${PROVIDERS[id].label}`; }
 });
 
-document.addEventListener("input", (event) => { if (event.target.matches("input[name=mode], #custom-prompt, #auto-replace, #auto-copy, #fallback-enabled")) { updateModes(); queueSave(); } });
+document.addEventListener("input", (event) => { if (event.target.matches("input[name=mode], #custom-prompt, #auto-replace, #auto-copy, #show-provider-details, #fallback-enabled")) { updateModes(); queueSave(); } });
 $("#guide-toggle").addEventListener("click", () => setExpanded($("#guide-toggle"), $("#guide-content"), $("#guide-toggle").getAttribute("aria-expanded") !== "true"));
 $("#advanced-toggle").addEventListener("click", () => setExpanded($("#advanced-toggle"), $("#advanced-content"), $("#advanced-toggle").getAttribute("aria-expanded") !== "true"));
 
@@ -210,7 +211,7 @@ $("#confirm-clear").addEventListener("click", async () => {
   await chrome.storage.local.clear();
   providerKeys = {}; providerStatus = {}; settings = normalizeSettings(DEFAULT_SETTINGS); activeModelProvider = settings.primaryProvider;
   providerSelect.value = settings.primaryProvider; $(`input[name=mode][value="${settings.mode}"]`).checked = true; customPrompt.value = "";
-  $("#auto-replace").checked = true; $("#auto-copy").checked = false; $("#fallback-enabled").checked = false;
+  $("#auto-replace").checked = true; $("#auto-copy").checked = false; $("#show-provider-details").checked = false; $("#fallback-enabled").checked = false;
   updateModes(); renderProvider(); $("#save-state").textContent = "All saved keys and settings cleared.";
 });
 

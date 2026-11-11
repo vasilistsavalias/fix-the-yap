@@ -25,7 +25,7 @@ async function runRevision(info, tabId) {
     if (origins.length && !await chrome.permissions.contains({ origins })) throw new Error("Open Fix the Yap! and reconnect the configured provider first.");
     await sendToTab(tabId, { type: "FTY_STATUS", state: "loading", message: `Cleaning it up with ${PROVIDERS[settings.primaryProvider].label}…` });
     const result = await routeRevision({ text: capture.text, settings, providerKeys });
-    const applied = await sendToTab(tabId, { type: "FTY_APPLY", revised: result.text, settings, providerUsed: result.providerUsed, modelUsed: result.modelUsed });
+    const applied = await sendToTab(tabId, { type: "FTY_APPLY", revised: result.text, settings, providerUsed: result.providerUsed, providerLabel: PROVIDERS[result.providerUsed].label, modelUsed: result.modelUsed });
     if (!applied?.ok) throw new Error(applied?.message || "Could not replace or copy the result.");
   } catch (error) {
     try { await ensurePageAction(tabId); await sendToTab(tabId, { type: "FTY_STATUS", state: "error", message: error.message || "Could not fix this text." }); } catch { /* Restricted page. */ }

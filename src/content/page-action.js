@@ -214,7 +214,9 @@
         const replaced = message.settings?.autoReplace !== false && await replaceCapture(message.revised);
         const shouldCopy = message.settings?.autoCopy === true || !replaced;
         const copied = shouldCopy ? await copyText(message.revised) : false;
-        const source = message.providerUsed ? ` with ${message.providerUsed}${message.modelUsed ? ` / ${message.modelUsed}` : ""}` : "";
+        const source = message.settings?.showProviderDetails === true && message.providerUsed
+          ? ` with ${message.providerLabel || message.providerUsed}${message.modelUsed ? ` / ${message.modelUsed}` : ""}`
+          : "";
         const result = replaced
           ? (copied ? `Text replaced and copied${source}.` : `Text replaced${source}.`)
           : (copied ? "Could not replace safely, so the result was copied." : "Could not replace or copy the result.");
