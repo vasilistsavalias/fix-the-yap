@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-11-11
+
+- Replace the ambiguous writing-tool icon with a clear A and checkmark.
+- Match the Skip the Yap visual family across the gradient, speech bubble, and corner geometry.
+
 ## 1.0.0 - 2026-11-11
 
 - Try Gemini Flash-Lite models before larger Flash models for faster normal-case edits.

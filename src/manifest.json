@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fix the Yap!",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Fix grammar, polish wording, or shorten selected text without leaving the page.",
   "permissions": ["activeTab", "clipboardWrite", "contextMenus", "scripting", "storage"],
   "optional_host_permissions": ["https://generativelanguage.googleapis.com/*", "https://api.openai.com/*", "https://api.groq.com/*", "https://openrouter.ai/*", "https://api.x.ai/*"],
