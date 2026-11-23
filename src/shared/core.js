@@ -9,8 +9,8 @@ export const PROVIDERS = Object.freeze({
   gemini: {
     label: "Gemini", tier: "Free tier available", capability: "All writing modes",
     origin: "https://generativelanguage.googleapis.com/*", guideUrl: "https://aistudio.google.com/apikey", guideLabel: "Google AI Studio",
-    models: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash"],
-    defaultModels: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"]
+    models: ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-4-argon", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.5-flash"],
+    defaultModels: ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.8-flash"]
   },
   openai: { label: "OpenAI", tier: "Pay as you go", capability: "All writing modes", origin: "https://api.openai.com/*", guideUrl: "https://platform.openai.com/api-keys", guideLabel: "OpenAI Platform", models: ["gpt-5-mini", "gpt-4.1-mini"] },
   groq: { label: "Groq", tier: "Free tier available", capability: "All writing modes", origin: "https://api.groq.com/*", guideUrl: "https://console.groq.com/keys", guideLabel: "Groq Console", models: ["llama-3.3-70b-versatile", "openai/gpt-oss-20b"] },
@@ -19,19 +19,25 @@ export const PROVIDERS = Object.freeze({
 });
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  settingsVersion: 3,
+  settingsVersion: 4,
   mode: "fix", customPrompt: "", autoReplace: true, autoCopy: false, showProviderDetails: false,
   primaryProvider: "gemini", fallbackEnabled: false, fallbackProviders: [],
   providerModels: Object.fromEntries(Object.entries(PROVIDERS).map(([id, provider]) => [id, [...(provider.defaultModels || provider.models)]]))
 });
 export const MAX_SELECTION_LENGTH = 12000;
 
+export function normalizeModelId(value) {
+  const model = String(value || "").trim();
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(model) || model.includes("..") || model.includes("://")) return "";
+  return model;
+}
+
 export function normalizeSettings(value = {}) {
   const primaryProvider = Object.hasOwn(PROVIDERS, value.primaryProvider) ? value.primaryProvider : DEFAULT_SETTINGS.primaryProvider;
   const providerModels = {};
   for (const [id, provider] of Object.entries(PROVIDERS)) {
     const supplied = Array.isArray(value.providerModels?.[id]) ? value.providerModels[id] : [];
-    providerModels[id] = [...new Set(supplied.map((model) => String(model).trim()).filter(Boolean))].slice(0, 8);
+    providerModels[id] = [...new Set(supplied.map(normalizeModelId).filter(Boolean))].slice(0, 8);
     if (!providerModels[id].length) providerModels[id] = [...(provider.defaultModels || provider.models)];
   }
   const fallbackProviders = [...new Set((Array.isArray(value.fallbackProviders) ? value.fallbackProviders : [])
@@ -56,7 +62,8 @@ export function migrateStorage(stored = {}) {
   const rawSettings = { ...(stored.settings || DEFAULT_SETTINGS) };
   const previousGeminiDefaults = [
     ["gemini-3.8-flash", "gemini-2.5-flash"],
-    ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.6-flash"]
+    ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.6-flash"],
+    ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"]
   ];
   const savedGeminiModels = rawSettings.providerModels?.gemini;
   const hasPreviousDefaults = Array.isArray(savedGeminiModels) && previousGeminiDefaults.some((defaults) =>

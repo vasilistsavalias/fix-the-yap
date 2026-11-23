@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, PROVIDERS, migrateStorage, normalizeSettings } from "../shared/core.js";
+import { DEFAULT_SETTINGS, PROVIDERS, migrateStorage, normalizeModelId, normalizeSettings } from "../shared/core.js";
 
 const $ = (selector) => document.querySelector(selector);
 const providerSelect = $("#primary-provider");
@@ -6,12 +6,17 @@ const keyInput = $("#provider-key");
 const customPrompt = $("#custom-prompt");
 let providerKeys = {};
 let providerStatus = {};
+let modelCatalogs = {};
 let settings = normalizeSettings(DEFAULT_SETTINGS);
 let activeModelProvider = settings.primaryProvider;
 let saveTimer;
 let tourSlide = 0;
 
 function provider() { return PROVIDERS[providerSelect.value]; }
+
+function normalizeCatalogs(value = {}) {
+  return Object.fromEntries(Object.keys(PROVIDERS).map((id) => [id, [...new Set((Array.isArray(value[id]) ? value[id] : []).map(normalizeModelId).filter(Boolean))].slice(0, 40)]));
+}
 
 function currentSettings() {
   return normalizeSettings({
@@ -69,14 +74,19 @@ function renderModelPicker() {
   }
 
   const selected = settings.providerModels[activeModelProvider];
-  const models = [...new Set([...PROVIDERS[activeModelProvider].models, ...selected])];
+  const discovered = modelCatalogs[activeModelProvider] || [];
+  const models = [...new Set([...PROVIDERS[activeModelProvider].models, ...discovered, ...selected])];
   const options = $("#model-options"); options.replaceChildren();
   for (const model of models) {
     const checked = selected.includes(model);
     const row = document.createElement("div"); row.className = `model-option${checked ? " selected" : ""}`; row.dataset.model = model;
     const label = document.createElement("label");
     const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = checked; checkbox.dataset.model = model;
-    const copy = document.createElement("span"); copy.innerHTML = `<b>${model}</b><small>${PROVIDERS[activeModelProvider].models.includes(model) ? "Recommended" : "Previously saved"}</small>`;
+    const source = PROVIDERS[activeModelProvider].models.includes(model) ? "Tested" : discovered.includes(model) ? "Provider catalog" : "Custom";
+    const copy = document.createElement("span");
+    const name = document.createElement("b"); name.textContent = model;
+    const detail = document.createElement("small"); detail.textContent = source;
+    copy.append(name, detail);
     label.append(checkbox, copy); row.append(label);
     if (checked) {
       const index = selected.indexOf(model); const actions = document.createElement("span"); actions.className = "model-actions";
@@ -87,6 +97,7 @@ function renderModelPicker() {
     }
     options.append(row);
   }
+  $("#custom-model").placeholder = `Add exact ${PROVIDERS[activeModelProvider].label} model ID`;
 }
 
 function renderFallbacks() {
@@ -133,9 +144,9 @@ function buildTourDots() {
 
 async function load() {
   const manifest = chrome.runtime.getManifest(); $("#version-tag").textContent = `v${manifest.version}`;
-  const stored = await chrome.storage.local.get(["apiKey", "providerKeys", "providerStatus", "settings", "tourSeenVersion"]);
+  const stored = await chrome.storage.local.get(["apiKey", "providerKeys", "providerStatus", "modelCatalogs", "settings", "tourSeenVersion"]);
   const migrated = migrateStorage(stored);
-  providerKeys = migrated.providerKeys; providerStatus = migrated.providerStatus; settings = migrated.settings; activeModelProvider = settings.primaryProvider;
+  providerKeys = migrated.providerKeys; providerStatus = migrated.providerStatus; modelCatalogs = normalizeCatalogs(stored.modelCatalogs); settings = migrated.settings; activeModelProvider = settings.primaryProvider;
   Object.entries(PROVIDERS).forEach(([id, meta]) => providerSelect.add(new Option(meta.label, id)));
   providerSelect.value = settings.primaryProvider;
   $(`input[name=mode][value="${settings.mode}"]`).checked = true; customPrompt.value = settings.customPrompt;
@@ -167,8 +178,10 @@ $("#test-provider").addEventListener("click", async () => {
     if (!await chrome.permissions.request({ origins: [PROVIDERS[id].origin] })) throw new Error(`${PROVIDERS[id].label} access was not allowed.`);
     settings = currentSettings(); const result = await chrome.runtime.sendMessage({ type: "FTY_TEST_PROVIDER", providerId: id, apiKey: key, settings });
     if (!result?.ok) throw new Error(result?.error || "Connection test failed.");
-    providerKeys[id] = key; providerStatus[id] = { message: "Connected", tone: "good" };
-    await chrome.storage.local.set({ providerKeys, providerStatus, settings }); setStatus("Connected", "good");
+    providerKeys[id] = key; modelCatalogs[id] = normalizeCatalogs({ [id]: result.models })[id];
+    const catalogMessage = modelCatalogs[id].length ? `Connected · ${modelCatalogs[id].length} compatible models found` : "Connected · using tested models";
+    providerStatus[id] = { message: catalogMessage, tone: "good" };
+    await chrome.storage.local.set({ providerKeys, providerStatus, modelCatalogs, settings }); setStatus(catalogMessage, "good"); renderModelPicker();
   } catch (error) { providerStatus[id] = { message: error.message, tone: "bad" }; setStatus(error.message, "bad"); }
   finally { button.disabled = false; button.textContent = `Test ${PROVIDERS[id].label}`; }
 });
@@ -181,6 +194,7 @@ $("#model-provider-tabs").addEventListener("click", (event) => { const tab = eve
 $("#model-options").addEventListener("change", (event) => {
   const checkbox = event.target.closest("input[type=checkbox]"); if (!checkbox) return;
   const selected = settings.providerModels[activeModelProvider]; const model = checkbox.dataset.model;
+  if (checkbox.checked && selected.length >= 8) { checkbox.checked = false; $("#save-state").textContent = "A provider can use up to eight models."; return; }
   if (checkbox.checked && !selected.includes(model)) selected.push(model);
   if (!checkbox.checked) {
     if (selected.length === 1) { checkbox.checked = true; $("#save-state").textContent = "Keep at least one model selected."; return; }
@@ -196,6 +210,15 @@ $("#model-options").addEventListener("click", (event) => {
   renderModelPicker(); renderFallbacks(); queueSave();
 });
 
+$("#add-model").addEventListener("click", () => {
+  const input = $("#custom-model"); const model = normalizeModelId(input.value);
+  if (!model) { $("#save-state").textContent = "Enter a valid model ID."; return; }
+  const selected = settings.providerModels[activeModelProvider];
+  if (!selected.includes(model) && selected.length >= 8) { $("#save-state").textContent = "A provider can use up to eight models."; return; }
+  if (!selected.includes(model)) selected.push(model);
+  input.value = ""; renderModelPicker(); renderFallbacks(); queueSave();
+});
+
 $("#add-fallback").addEventListener("click", () => { const id = $("#fallback-provider").value; if (id) { settings.fallbackProviders.push(id); renderFallbacks(); queueSave(); } });
 $("#fallback-list").addEventListener("click", (event) => {
   const button = event.target.closest("button"); const item = event.target.closest(".fallback-item"); if (!button || !item) return;
@@ -209,7 +232,7 @@ $("#fallback-list").addEventListener("click", (event) => {
 $("#clear-data").addEventListener("click", () => $("#confirm-dialog").showModal());
 $("#confirm-clear").addEventListener("click", async () => {
   await chrome.storage.local.clear();
-  providerKeys = {}; providerStatus = {}; settings = normalizeSettings(DEFAULT_SETTINGS); activeModelProvider = settings.primaryProvider;
+  providerKeys = {}; providerStatus = {}; modelCatalogs = normalizeCatalogs(); settings = normalizeSettings(DEFAULT_SETTINGS); activeModelProvider = settings.primaryProvider;
   providerSelect.value = settings.primaryProvider; $(`input[name=mode][value="${settings.mode}"]`).checked = true; customPrompt.value = "";
   $("#auto-replace").checked = true; $("#auto-copy").checked = false; $("#show-provider-details").checked = false; $("#fallback-enabled").checked = false;
   updateModes(); renderProvider(); $("#save-state").textContent = "All saved keys and settings cleared.";

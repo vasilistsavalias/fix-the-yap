@@ -1,6 +1,6 @@
 # Chrome Web Store submission guide
 
-Use the canonical ZIP attached to the GitHub `v1.0.1` release. Do not rebuild it.
+Use the canonical ZIP attached to the GitHub `v1.0.2` release. Do not rebuild it.
 
 ## Store listing
 

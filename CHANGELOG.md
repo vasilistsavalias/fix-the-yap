@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 - 2026-11-24
+
+- Make Gemini 4 Hydrogen the default and add Neon, Carbon, and Argon as tested choices.
+- Refresh compatible model IDs directly from configured providers when a connection is tested.
+- Allow advanced users to add an exact model ID without waiting for another extension release.
+- Preserve custom model orders while migrating untouched previous defaults.
+
 ## 1.0.1 - 2026-11-11
 
 - Replace the ambiguous writing-tool icon with a clear A and checkmark.

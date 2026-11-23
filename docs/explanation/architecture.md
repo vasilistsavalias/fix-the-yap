@@ -18,7 +18,7 @@ The source diagram is [text-editing-pipeline.svg](../../assets/diagrams/text-edi
 ## Ownership
 
 - `src/shared/core.js` owns modes, provider metadata, settings migration, validation, and prompts.
-- `src/background/providers.js` owns request shapes, authentication headers, response parsing, timeouts, and provider errors.
+- `src/background/providers.js` owns request shapes, authentication headers, compatible model discovery, response parsing, timeouts, and provider errors.
 - `src/background/routing.js` owns ordered bounded fallback and provider/model attribution.
 - `src/background/service-worker.js` owns Chrome events, optional-permission checks, local settings, and page orchestration.
 - `src/content/page-action.js` owns selection capture, safe replacement, clipboard fallback, Undo, and the page toast.

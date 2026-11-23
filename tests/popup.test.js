@@ -27,8 +27,9 @@ test("popup migrates legacy storage and requests only the selected provider orig
   assert.match(js, /migrateStorage/); assert.match(js, /chrome\.permissions\.request/); assert.match(js, /PROVIDERS\[id\]\.origin/); assert.match(js, /chrome\.storage\.local\.clear/);
 });
 
-test("popup offers recommended model tabs and a versioned first-run tour", () => {
-  assert.match(js, /renderModelPicker/); assert.match(js, /role", "tab/); assert.match(js, /Recommended/);
+test("popup offers provider model discovery, exact IDs, and a versioned first-run tour", () => {
+  assert.match(js, /renderModelPicker/); assert.match(js, /role", "tab/); assert.match(js, /Provider catalog/);
+  assert.match(js, /modelCatalogs/); assert.match(html, /id="custom-model"/); assert.match(html, /id="add-model"/);
   assert.match(js, /tourSeenVersion/); assert.match(js, /stored\.tourSeenVersion !== manifest\.version/);
   assert.match(html, /Clear keys and settings/); assert.match(html, /every saved provider API key/);
 });

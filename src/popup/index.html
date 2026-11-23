@@ -50,7 +50,8 @@
             <div class="field-header"><b>Recommended models</b><span>Choose per provider</span></div>
             <div id="model-provider-tabs" class="model-tabs" role="tablist" aria-label="Provider model recommendations"></div>
             <div id="model-options" class="model-options" role="tabpanel" aria-live="polite"></div>
-            <small class="field-hint">Checked models are tried from top to bottom. Keep at least one selected.</small>
+            <div class="custom-model-row"><input id="custom-model" type="text" maxlength="160" spellcheck="false" placeholder="Add exact model ID"><button id="add-model" type="button">＋ Add</button></div>
+            <small class="field-hint">Testing a provider refreshes its available models. Checked models are tried from top to bottom.</small>
             <div class="field-header"><b>Provider order</b><span>After the primary</span></div>
             <div id="fallback-list" class="fallback-list"></div>
             <div class="add-provider"><select id="fallback-provider" aria-label="Fallback provider"></select><button id="add-fallback" type="button">＋ Add</button></div>
@@ -76,7 +77,7 @@
     </form>
   </dialog>
 
-  <dialog id="release-dialog" aria-labelledby="release-title"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close what's new">×</button><h2 id="release-title">What's new</h2><div class="release"><b>v1.0.1 · A clearer icon</b><p>The new A and checkmark now match the Skip the Yap visual family and stay readable in the toolbar.</p></div><div class="release"><b>Fast by default</b><p>Gemini Flash-Lite handles the normal path, while larger models remain available as fallbacks.</p></div><div class="release"><b>Verified replacement</b><p>Fix the Yap replaces the selected text once, keeps Undo nearby, and copies safely when a page rejects the edit.</p></div></form></dialog>
+  <dialog id="release-dialog" aria-labelledby="release-title"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close what's new">×</button><h2 id="release-title">What's new</h2><div class="release"><b>v1.0.2 · Current models without Store updates</b><p>Testing a provider now refreshes compatible models directly from that provider. Exact model IDs can also be added manually.</p></div><div class="release"><b>Gemini 4 ready</b><p>Hydrogen is the default, with Neon, Carbon, and Argon available as advanced choices.</p></div><div class="release"><b>Verified replacement</b><p>Fix the Yap still replaces only the captured selection and copies safely when a page rejects the edit.</p></div></form></dialog>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

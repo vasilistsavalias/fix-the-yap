@@ -4,6 +4,8 @@
 
 Fix the Yap! is a small Chrome extension for improving selected text without leaving the page. Select the words, right-click, and choose **Fix the Yap!**. It can correct grammar, polish the wording, make it shorter, or follow a custom instruction.
 
+**[Install Fix the Yap! from the Chrome Web Store](https://chromewebstore.google.com/detail/fix-the-yap/dailkhabeempackjlklpjjhndbeojlcd)**
+
 It is the writing-focused sibling of [Skip the Yap!](https://github.com/vasilistsavalias/skip-the-yap), with the same compact product language and privacy boundary.
 
 ![Fix the Yap processing pipeline](assets/diagrams/text-editing-pipeline.svg)

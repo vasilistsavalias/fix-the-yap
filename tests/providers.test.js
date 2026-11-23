@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PROVIDERS } from "../src/shared/core.js";
-import { PROVIDER_ENDPOINTS, generateWithProvider, testProviderKey } from "../src/background/providers.js";
+import { PROVIDER_ENDPOINTS, discoverProviderModels, generateWithProvider, parseProviderModels, testProviderKey } from "../src/background/providers.js";
 
 const jsonResponse = (status, payload) => new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json" } });
 
@@ -30,6 +30,24 @@ test("provider key tests use minimal provider-specific authentication", async ()
   }
   assert.equal(requests.length, 5);
   assert.equal(requests.every(({ url, providerId }) => !url.includes(`test-${providerId}-key`)), true);
+});
+
+test("provider catalogs keep compatible text models and use header authentication", async () => {
+  assert.deepEqual(parseProviderModels("gemini", { models: [
+    { name: "models/gemini-5-hydrogen", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-5-image", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/text-embedding", supportedGenerationMethods: ["embedContent"] }
+  ] }), ["gemini-5-hydrogen"]);
+  assert.deepEqual(parseProviderModels("openai", { data: [{ id: "gpt-6-mini" }, { id: "whisper-1" }] }), ["gpt-6-mini"]);
+
+  let request;
+  const models = await discoverProviderModels({ providerId: "gemini", apiKey: "test-key", fetchImpl: async (url, options) => {
+    request = { url, options };
+    return jsonResponse(200, { models: [{ name: "models/gemini-5-hydrogen", supportedGenerationMethods: ["generateContent"] }] });
+  } });
+  assert.deepEqual(models, ["gemini-5-hydrogen"]);
+  assert.equal(request.options.headers["x-goog-api-key"], "test-key");
+  assert.doesNotMatch(request.url, /test-key/);
 });
 
 test("normalizes auth, quota, network, timeout, and empty responses", async () => {

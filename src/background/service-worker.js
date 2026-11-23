@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS, PROVIDERS, migrateStorage, normalizeSettings } from "../shared/core.js";
-import { testProviderKey } from "./providers.js";
+import { discoverProviderModels, testProviderKey } from "./providers.js";
 import { routeRevision } from "./routing.js";
 
 const MENU_ID = "fix-the-yap";
@@ -36,7 +36,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type !== "FTY_TEST_PROVIDER") return false;
   const settings = normalizeSettings(message.settings || DEFAULT_SETTINGS);
   testProviderKey({ providerId: message.providerId, apiKey: message.apiKey, model: settings.providerModels[message.providerId]?.[0] })
-    .then(() => sendResponse({ ok: true })).catch((error) => sendResponse({ ok: false, error: error.message }));
+    .then(async () => {
+      try {
+        const models = await discoverProviderModels({ providerId: message.providerId, apiKey: message.apiKey });
+        sendResponse({ ok: true, models });
+      } catch (error) {
+        sendResponse({ ok: true, models: [], discoveryError: error.message });
+      }
+    }).catch((error) => sendResponse({ ok: false, error: error.message }));
   return true;
 });
 

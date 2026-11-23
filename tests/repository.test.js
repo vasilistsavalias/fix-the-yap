@@ -15,7 +15,7 @@ test("manifest is least privilege", () => {
   assert.equal(manifest.content_scripts, undefined);
   assert.equal(manifest.host_permissions, undefined);
   assert.deepEqual(manifest.optional_host_permissions, Object.values(PROVIDERS).map((provider) => provider.origin));
-  assert.equal(manifest.version, "1.0.1");
+  assert.equal(manifest.version, "1.0.2");
 });
 
 async function committableFiles() {

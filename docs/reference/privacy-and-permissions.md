@@ -6,7 +6,7 @@ Only text selected through the context-menu action is processed. It travels over
 
 ## Key storage
 
-Provider keys live in Chrome local extension storage, restricted to trusted extension contexts. They are not exposed to page scripts, put in request URLs, logged, or included in packages. **Clear saved keys and settings** removes the local provider keys and preferences.
+Provider keys live in Chrome local extension storage, restricted to trusted extension contexts. They are not exposed to page scripts, put in request URLs, logged, or included in packages. Provider model IDs refreshed during connection testing are also stored locally and contain no selected text. **Clear saved keys and settings** removes the local provider keys, model catalogs, and preferences.
 
 Browser-held long-lived keys are still less secure than backend-held secrets. Use dedicated, restricted, or spend-limited keys and revoke any suspected key in the provider console.
 

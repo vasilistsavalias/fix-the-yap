@@ -13,6 +13,28 @@ const COMPATIBLE = Object.freeze({
   xai: { endpoint: "https://api.x.ai/v1/chat/completions", models: "https://api.x.ai/v1/models" }
 });
 
+const NON_TEXT_MODEL = /(?:audio|computer-use|deep-research|decision|embedding|image|live|moderation|realtime|robotics|search|transcrib|tts|whisper)/i;
+
+function discoveredModelId(providerId, model) {
+  const rawId = String(model?.id || model?.name || "");
+  const id = providerId === "gemini" ? rawId.replace(/^models\//, "") : rawId;
+  if (!id || NON_TEXT_MODEL.test(id)) return "";
+  if (providerId === "gemini") return model?.supportedGenerationMethods?.includes("generateContent") && /^gemini-/.test(id) ? id : "";
+  if (providerId === "openai") return /^(?:chatgpt-|gpt-|o[1-9])/.test(id) ? id : "";
+  if (providerId === "groq") return /(?:gemma|gpt-oss|llama|mixtral|qwen)/i.test(id) ? id : "";
+  if (providerId === "xai") return /^grok-/i.test(id) ? id : "";
+  if (providerId === "openrouter") {
+    const outputs = model?.architecture?.output_modalities;
+    return (!Array.isArray(outputs) || outputs.includes("text")) && id.includes("/") ? id : "";
+  }
+  return "";
+}
+
+export function parseProviderModels(providerId, payload) {
+  const models = Array.isArray(payload?.models) ? payload.models : Array.isArray(payload?.data) ? payload.data : [];
+  return [...new Set(models.map((model) => discoveredModelId(providerId, model)).filter(Boolean))].sort().slice(0, 40);
+}
+
 function errorMessage(providerId, status, payload = {}) {
   const label = PROVIDERS[providerId].label;
   const detail = payload?.error?.message || payload?.message;
@@ -70,6 +92,15 @@ export async function testProviderKey({ providerId, apiKey, model, fetchImpl = f
     await requestJson(providerId, COMPATIBLE[providerId].models, { method: "GET", headers: { "Authorization": `Bearer ${apiKey.trim()}` } }, fetchImpl, timeoutMs);
   }
   return true;
+}
+
+export async function discoverProviderModels({ providerId, apiKey, fetchImpl = fetch, timeoutMs = 15000 }) {
+  if (!apiKey?.trim()) throw new ProviderError(`Add a ${PROVIDERS[providerId]?.label || "provider"} API key first.`, { status: 401 });
+  const isGemini = providerId === "gemini";
+  const url = isGemini ? "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000" : COMPATIBLE[providerId]?.models;
+  if (!url) return [];
+  const headers = isGemini ? { "x-goog-api-key": apiKey.trim() } : { Authorization: `Bearer ${apiKey.trim()}` };
+  return parseProviderModels(providerId, await requestJson(providerId, url, { method: "GET", headers }, fetchImpl, timeoutMs));
 }
 
 export const PROVIDER_ENDPOINTS = Object.freeze({ gemini: "https://generativelanguage.googleapis.com/v1beta/models/", ...Object.fromEntries(Object.entries(COMPATIBLE).map(([id, value]) => [id, value.endpoint])) });
